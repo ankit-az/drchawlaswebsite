@@ -1,0 +1,77 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AuthContext } from "./AuthContext";
+import * as authService from "../services/authService";
+
+const TOKEN_KEY = "dch_token";
+
+function readToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeToken(token) {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // Storage unavailable (private mode). The session lasts until reload.
+  }
+}
+
+export default function AuthProvider({ children }) {
+  const [token, setToken] = useState(readToken);
+  const [user, setUser] = useState(null);
+  // "loading" while a saved token is being checked, then "ready".
+  const [status, setStatus] = useState(() => (readToken() ? "loading" : "ready"));
+
+  useEffect(() => {
+    if (!token || user) return;
+    let cancelled = false;
+    authService
+      .getMe(token)
+      .then((data) => !cancelled && setUser(data.user))
+      .catch(() => {
+        if (cancelled) return;
+        writeToken(null);
+        setToken(null);
+      })
+      .finally(() => !cancelled && setStatus("ready"));
+    return () => {
+      cancelled = true;
+    };
+  }, [token, user]);
+
+  const startSession = useCallback((data) => {
+    writeToken(data.token);
+    setToken(data.token);
+    setUser(data.user);
+    setStatus("ready");
+    return data.user;
+  }, []);
+
+  const login = useCallback(
+    async (email, password) => startSession(await authService.login(email, password)),
+    [startSession]
+  );
+
+  const register = useCallback(
+    async (name, email, password) => startSession(await authService.register(name, email, password)),
+    [startSession]
+  );
+
+  const logout = useCallback(() => {
+    writeToken(null);
+    setToken(null);
+    setUser(null);
+  }, []);
+
+  const value = useMemo(
+    () => ({ user, token, status, isAuthenticated: Boolean(user), login, register, logout }),
+    [user, token, status, login, register, logout]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
