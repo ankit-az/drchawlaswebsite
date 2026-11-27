@@ -1,12 +1,13 @@
 import { startTransition } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOut, CalendarCheck, Mail, UserRound } from "lucide-react";
+import { LogOut, CalendarCheck, Mail, UserRound, Pill, ArrowRight } from "lucide-react";
 import Container from "../components/common/Container";
 import Button from "../components/common/Button";
 import { WhatsAppIcon } from "../components/common/BrandIcons";
 import useAuth from "../hooks/useAuth";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import { whatsappLink } from "../utils/contact";
+import { isStaff } from "../constants/roles";
 
 export default function Account() {
   useDocumentTitle("Your account");
@@ -92,6 +93,27 @@ export default function Account() {
           </div>
         </section>
       </div>
+
+      {isStaff(user) && (
+        <section
+          className="mt-6 flex flex-col gap-5 rounded-3xl border border-line bg-surface p-7 shadow-soft sm:flex-row sm:items-center"
+          aria-labelledby="clinic-admin"
+        >
+          <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+            <Pill className="size-6" aria-hidden="true" />
+          </span>
+          <div className="flex-1">
+            <h2 id="clinic-admin" className="font-sans text-lg font-semibold">
+              Clinic medicines
+            </h2>
+            <p className="mt-1 text-ink-muted">Add, edit or remove the medicines shown on the website.</p>
+          </div>
+          <Button to="/admin/medicines" className="self-start sm:self-auto">
+            Manage medicines
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Button>
+        </section>
+      )}
     </Container>
   );
 }

@@ -11,6 +11,7 @@ const variants = {
   light: "bg-white text-primary-ink hover:bg-accent-soft",
   outlineLight: "border border-white/40 text-white hover:border-white hover:bg-white/10",
   ghost: "text-primary hover:bg-primary-soft",
+  danger: "bg-danger text-white shadow-soft hover:bg-danger/90",
 };
 
 const sizes = {

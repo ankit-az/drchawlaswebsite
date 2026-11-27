@@ -5,6 +5,10 @@ import { ProtectedRoute, GuestRoute } from "./ProtectedRoute";
 import Home from "../pages/Home";
 import About from "../pages/About";
 import Treatments from "../pages/Treatments";
+import Medicines from "../pages/Medicines";
+import ManageMedicines from "../pages/admin/ManageMedicines";
+import MedicineEditor from "../pages/admin/MedicineEditor";
+import { STAFF_ROLES } from "../constants/roles";
 import Book from "../pages/Book";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
@@ -18,9 +22,15 @@ export default function AppRoutes() {
         <Route index element={<Home />} />
         <Route path="about" element={<About />} />
         <Route path="treatments" element={<Treatments />} />
+        <Route path="medicines" element={<Medicines />} />
         <Route path="book" element={<Book />} />
         <Route element={<ProtectedRoute />}>
           <Route path="account" element={<Account />} />
+        </Route>
+        <Route element={<ProtectedRoute roles={STAFF_ROLES} />}>
+          <Route path="admin/medicines" element={<ManageMedicines />} />
+          <Route path="admin/medicines/new" element={<MedicineEditor />} />
+          <Route path="admin/medicines/:id/edit" element={<MedicineEditor />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>

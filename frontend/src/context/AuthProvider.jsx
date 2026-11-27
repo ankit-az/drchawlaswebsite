@@ -33,10 +33,15 @@ export default function AuthProvider({ children }) {
     authService
       .getMe(token)
       .then((data) => !cancelled && setUser(data.user))
-      .catch(() => {
+      .catch((err) => {
         if (cancelled) return;
-        writeToken(null);
-        setToken(null);
+        // Forget the token only when the server rejects it (expired, invalid,
+        // user gone). If the server is just unreachable, keep it so the
+        // session comes back on the next load.
+        if (err.status === 401 || err.status === 404) {
+          writeToken(null);
+          setToken(null);
+        }
       })
       .finally(() => !cancelled && setStatus("ready"));
     return () => {
