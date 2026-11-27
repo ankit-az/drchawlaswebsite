@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AuthContext } from "./AuthContext";
 import * as authService from "../services/authService";
+import { BACKEND_ENABLED } from "../constants/features";
 
 const TOKEN_KEY = "dch_token";
 
@@ -25,10 +26,11 @@ export default function AuthProvider({ children }) {
   const [token, setToken] = useState(readToken);
   const [user, setUser] = useState(null);
   // "loading" while a saved token is being checked, then "ready".
-  const [status, setStatus] = useState(() => (readToken() ? "loading" : "ready"));
+  // With the backend off there is nothing to check the token against.
+  const [status, setStatus] = useState(() => (BACKEND_ENABLED && readToken() ? "loading" : "ready"));
 
   useEffect(() => {
-    if (!token || user) return;
+    if (!BACKEND_ENABLED || !token || user) return;
     let cancelled = false;
     authService
       .getMe(token)

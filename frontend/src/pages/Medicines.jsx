@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Info, Pill, RotateCw, SearchX } from "lucide-react";
+import { Construction, Info, Pill, RotateCw, SearchX } from "lucide-react";
 import PageHeader from "../components/common/PageHeader";
 import Container from "../components/common/Container";
 import Button from "../components/common/Button";
@@ -75,7 +75,22 @@ export default function Medicines() {
   };
 
   let content;
-  if (status === "loading") {
+  if (status === "disabled") {
+    content = (
+      <Message
+        icon={Construction}
+        title="Our online medicine list is under development"
+        action={
+          <Button href={whatsappLink("Hello, I'd like to ask about a medicine.")}>
+            <WhatsAppIcon className="size-4" />
+            Ask on WhatsApp
+          </Button>
+        }
+      >
+        Message us with the medicine you need and we&rsquo;ll tell you if it&rsquo;s available.
+      </Message>
+    );
+  } else if (status === "loading") {
     content = <LoadingGrid />;
   } else if (status === "error") {
     content = (

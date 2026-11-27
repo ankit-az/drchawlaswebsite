@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { listMedicines } from "../services/medicineService";
+import { BACKEND_ENABLED } from "../constants/features";
 
 /**
  * Loads the full medicine list once.
- * status: "loading" | "ready" | "error". retry() loads it again.
+ * status: "loading" | "ready" | "error", or "disabled" while the backend is
+ * switched off (nothing is fetched). retry() loads it again.
  */
 export default function useMedicines() {
-  const [state, setState] = useState({ status: "loading", medicines: [], error: "" });
+  const [state, setState] = useState({ status: BACKEND_ENABLED ? "loading" : "disabled", medicines: [], error: "" });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (!BACKEND_ENABLED) return;
     let cancelled = false;
     listMedicines()
       .then((data) => !cancelled && setState({ status: "ready", medicines: data.medicines, error: "" }))

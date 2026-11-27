@@ -14,6 +14,11 @@ import Login from "../pages/Login";
 import Register from "../pages/Register";
 import Account from "../pages/Account";
 import NotFound from "../pages/NotFound";
+import UnderDevelopment from "../pages/UnderDevelopment";
+import { BACKEND_ENABLED } from "../constants/features";
+
+// Pages that need the backend. While it's off they show an "under development" notice.
+const BACKEND_PATHS = ["login", "register", "account", "admin/*"];
 
 export default function AppRoutes() {
   return (
@@ -24,23 +29,31 @@ export default function AppRoutes() {
         <Route path="treatments" element={<Treatments />} />
         <Route path="medicines" element={<Medicines />} />
         <Route path="book" element={<Book />} />
-        <Route element={<ProtectedRoute />}>
-          <Route path="account" element={<Account />} />
-        </Route>
-        <Route element={<ProtectedRoute roles={STAFF_ROLES} />}>
-          <Route path="admin/medicines" element={<ManageMedicines />} />
-          <Route path="admin/medicines/new" element={<MedicineEditor />} />
-          <Route path="admin/medicines/:id/edit" element={<MedicineEditor />} />
-        </Route>
+        {BACKEND_ENABLED ? (
+          <>
+            <Route element={<ProtectedRoute />}>
+              <Route path="account" element={<Account />} />
+            </Route>
+            <Route element={<ProtectedRoute roles={STAFF_ROLES} />}>
+              <Route path="admin/medicines" element={<ManageMedicines />} />
+              <Route path="admin/medicines/new" element={<MedicineEditor />} />
+              <Route path="admin/medicines/:id/edit" element={<MedicineEditor />} />
+            </Route>
+          </>
+        ) : (
+          BACKEND_PATHS.map((path) => <Route key={path} path={path} element={<UnderDevelopment />} />)
+        )}
         <Route path="*" element={<NotFound />} />
       </Route>
 
-      <Route element={<GuestRoute />}>
-        <Route element={<AuthLayout />}>
-          <Route path="login" element={<Login />} />
-          <Route path="register" element={<Register />} />
+      {BACKEND_ENABLED && (
+        <Route element={<GuestRoute />}>
+          <Route element={<AuthLayout />}>
+            <Route path="login" element={<Login />} />
+            <Route path="register" element={<Register />} />
+          </Route>
         </Route>
-      </Route>
+      )}
     </Routes>
   );
 }
